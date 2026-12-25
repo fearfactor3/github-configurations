@@ -13,6 +13,9 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # One at a time, so that two runs do not undo each other
+    concurrency:
+      group: pr-label-${{ github.event.pull_request.number }}
     permissions:
       pull-requests: write
     steps:
@@ -31,30 +34,39 @@ jobs:
           chore cfd3d7 Maintenance
           revert e99695 Undoes an earlier change'
 
+          # Not from the event, which has an old title when a run is repeated
+          title=$(gh api "repos/$REPO/pulls/$NUMBER" --jq .title)
           pattern='^([a-z]+)(\([^)]*\))?!?: '
-          [[ $TITLE =~ $pattern ]] && type=${BASH_REMATCH[1]} || type=''
+          [[ $title =~ $pattern ]] && type=${BASH_REMATCH[1]} || type=''
           if ! grep -q "^ *$type " <<< "$labels" || [ -z "$type" ]; then
             echo "The title has no known type, so the labels stay as they are."
             exit 0
           fi
 
           current=$(gh api "repos/$REPO/issues/$NUMBER/labels" --paginate --jq '.[].name')
+          added=$(gh api "repos/$REPO/issues/$NUMBER/events" --paginate \
+            --jq '.[] | select(.event == "labeled") | "\(.actor.login) \(.label.name)"')
           while read -r name color description; do
             if [ "$name" = "$type" ]; then
-              grep -qx "$name" <<< "$current" && continue
+              grep -qix "$name" <<< "$current" && continue
               # Create the label the first time, and keep it as it is after that
+              # The last check is for another run that created it in the meantime
               gh api "repos/$REPO/labels/$name" --silent 2> /dev/null ||
                 gh api "repos/$REPO/labels" --silent -f name="$name" -f color="$color" \
-                  -f description="$description"
+                  -f description="$description" ||
+                gh api "repos/$REPO/labels/$name" --silent
               gh api "repos/$REPO/issues/$NUMBER/labels" --silent -f "labels[]=$name"
               echo "Added $name"
-            elif grep -qx "$name" <<< "$current"; then
-              gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$name" --silent
-              echo "Removed $name"
+            elif grep -qix "$name" <<< "$current"; then
+              # Keep a label that somebody else added
+              last=$(grep -i " $name\$" <<< "$added" | tail -n 1 || true)
+              if [[ $last == "github-actions[bot] "* ]]; then
+                gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$name" --silent
+                echo "Removed $name"
+              fi
             fi
           done <<< "$labels"
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
-          TITLE: ${{ github.event.pull_request.title }}
