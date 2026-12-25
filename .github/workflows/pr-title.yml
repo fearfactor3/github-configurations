@@ -1,0 +1,54 @@
+name: "[reusable] Pull request title"
+
+# Called by other repositories. See the README for how.
+on:
+  workflow_call:
+    inputs:
+      scopes:
+        description: Allowed scopes, one per line. Empty allows any scope.
+        type: string
+        default: ""
+      require-scope:
+        description: Whether every title needs a scope
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check the format
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            build
+            ci
+            docs
+            style
+            refactor
+            perf
+            test
+            chore
+            revert
+          scopes: ${{ inputs.scopes }}
+          requireScope: ${{ inputs.require-scope }}
+
+      - name: Check the length
+        if: always()
+        run: |
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::The title has ${#TITLE} characters. The limit is 72."
+            exit 1
+          fi
+        env:
+          TITLE: ${{ github.event.pull_request.title }}

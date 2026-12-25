@@ -1,0 +1,13 @@
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  title:
+    permissions:
+      pull-requests: read
+    uses: ./.github/workflows/pr-title.yml
