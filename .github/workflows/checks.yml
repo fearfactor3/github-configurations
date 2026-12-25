@@ -11,3 +11,8 @@ jobs:
     permissions:
       pull-requests: read
     uses: ./.github/workflows/pr-title.yml
+
+  label:
+    permissions:
+      pull-requests: write
+    uses: ./.github/workflows/pr-label.yml

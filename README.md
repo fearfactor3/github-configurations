@@ -19,7 +19,7 @@ jobs:
   title:
     permissions:
       pull-requests: read
-    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@v1
+    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@<commit> # main, <date>
 ```
 
 To limit the scopes, add this below `uses`:
@@ -33,6 +33,17 @@ To limit the scopes, add this below `uses`:
 ```
 
 The types are `feat`, `fix`, `build`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `chore` and `revert`.
+
+## Pull request label
+
+Adds a label with the type in the title, such as `feat`, `ci` or `docs`, and swaps it when the title changes. It creates a missing label, keeps labels that a person added, and skips pull requests from forks. If another workflow also adds labels named after a type, the two can undo each other, because GitHub shows both as `github-actions[bot]`. Add this job to the `pr-title.yml` file above:
+
+```yaml
+  label:
+    permissions:
+      pull-requests: write
+    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@<commit> # main, <date>
+```
 
 ## Node.js tests
 
@@ -50,7 +61,7 @@ jobs:
   test:
     permissions:
       contents: read
-    uses: fearfactor3/github-configurations/.github/workflows/node-test.yml@v1
+    uses: fearfactor3/github-configurations/.github/workflows/node-test.yml@<commit> # main, <date>
     with:
       node-version: "24"
 ```
@@ -59,14 +70,14 @@ jobs:
 
 Copy `.github/pull_request_template.md` to the same path in a repository. GitHub does not share it from here on its own.
 
-## Changing a workflow
+## Versions
 
-Repositories call the `v1` tag, so a change reaches them only when the tag moves:
+Replace `<commit>` with the full ID of the commit to use, and `<date>` with its date. To get the latest:
 
 ```sh
-git tag -f v1 && git push -f origin v1
+gh api repos/fearfactor3/github-configurations/commits/main --jq '.sha + " " + .commit.committer.date'
 ```
 
-If a change would break the repositories that call it, use a new tag, such as `v2`, and update them one by one.
+A change here reaches a repository only when that repository updates the commit in its own file.
 
 This repository is public, so keep secrets and internal names out of it.
