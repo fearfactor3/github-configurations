@@ -45,7 +45,7 @@ jobs:
 
           current=$(gh api "repos/$REPO/issues/$NUMBER/labels" --paginate --jq '.[].name')
           added=$(gh api "repos/$REPO/issues/$NUMBER/events" --paginate \
-            --jq '.[] | select(.event == "labeled") | "\(.actor.login) \(.label.name)"')
+            --jq '.[] | select(.event == "labeled") | [.actor.login, .label.name] | @tsv')
           while read -r name color description; do
             if [ "$name" = "$type" ]; then
               grep -qix "$name" <<< "$current" && continue
@@ -59,8 +59,9 @@ jobs:
               echo "Added $name"
             elif grep -qix "$name" <<< "$current"; then
               # Keep a label that somebody else added
-              last=$(grep -i " $name\$" <<< "$added" | tail -n 1 || true)
-              if [[ $last == "github-actions[bot] "* ]]; then
+              by=$(awk -F '\t' -v name="$name" 'tolower($2) == name { by = $1 } END { print by }' \
+                <<< "$added")
+              if [ "$by" = "github-actions[bot]" ]; then
                 gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$name" --silent
                 echo "Removed $name"
               fi

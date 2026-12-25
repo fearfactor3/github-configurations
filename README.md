@@ -36,7 +36,7 @@ The types are `feat`, `fix`, `build`, `ci`, `docs`, `style`, `refactor`, `perf`,
 
 ## Pull request label
 
-Adds a label with the type in the title, such as `feat`, `ci` or `docs`, and swaps it when the title changes. It creates a missing label, keeps labels that somebody else added, and skips pull requests from forks. Add this job to the `pr-title.yml` file above:
+Adds a label with the type in the title, such as `feat`, `ci` or `docs`, and swaps it when the title changes. It creates a missing label, keeps labels that a person added, and skips pull requests from forks. If another workflow also adds labels named after a type, the two can undo each other, because GitHub shows both as `github-actions[bot]`. Add this job to the `pr-title.yml` file above:
 
 ```yaml
   label:
