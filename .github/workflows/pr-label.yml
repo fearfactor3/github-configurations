@@ -1,0 +1,60 @@
+name: "[reusable] Pull request label"
+
+# Called by other repositories. See the README for how.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  label:
+    name: Label
+    # A pull request from a fork gets a token that cannot add labels
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Label the pull request with the type in its title
+        run: |
+          # Type, color and description of each label
+          labels='feat 0e8a16 New feature
+          fix d73a4a Bug fix
+          build 5319e7 Build or dependencies
+          ci 1d76db GitHub Actions and checks
+          docs 0075ca Documentation
+          style c5def5 Formatting only
+          refactor fbca04 Same behavior, different code
+          perf f9d0c4 Faster or lighter
+          test bfd4f2 Tests
+          chore cfd3d7 Maintenance
+          revert e99695 Undoes an earlier change'
+
+          pattern='^([a-z]+)(\([^)]*\))?!?: '
+          [[ $TITLE =~ $pattern ]] && type=${BASH_REMATCH[1]} || type=''
+          if ! grep -q "^ *$type " <<< "$labels" || [ -z "$type" ]; then
+            echo "The title has no known type, so the labels stay as they are."
+            exit 0
+          fi
+
+          current=$(gh api "repos/$REPO/issues/$NUMBER/labels" --paginate --jq '.[].name')
+          while read -r name color description; do
+            if [ "$name" = "$type" ]; then
+              grep -qx "$name" <<< "$current" && continue
+              # Create the label the first time, and keep it as it is after that
+              gh api "repos/$REPO/labels/$name" --silent 2> /dev/null ||
+                gh api "repos/$REPO/labels" --silent -f name="$name" -f color="$color" \
+                  -f description="$description"
+              gh api "repos/$REPO/issues/$NUMBER/labels" --silent -f "labels[]=$name"
+              echo "Added $name"
+            elif grep -qx "$name" <<< "$current"; then
+              gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$name" --silent
+              echo "Removed $name"
+            fi
+          done <<< "$labels"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
