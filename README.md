@@ -66,6 +66,50 @@ jobs:
       node-version: "24"
 ```
 
+## Pre-commit
+
+Runs the hooks in `.pre-commit-config.yaml` on all files, then scans the full history for secrets. Add this to a repository as `.github/workflows/lint.yml`:
+
+```yaml
+name: Lint
+
+on:
+  pull_request:
+  # Pull requests can only read caches that were saved on main or by themselves
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    permissions:
+      contents: read
+    uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@<commit> # main, <date>
+```
+
+If the repository has Go hooks, such as `golangci-lint-full`, add this below `uses`:
+
+```yaml
+    with:
+      go-version: "1.26"
+```
+
+The secret scan needs these hooks in `.pre-commit-config.yaml`, and fails without them:
+
+```yaml
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v2.0.3
+    hooks:
+      - id: betterleaks # staged changes, on every commit
+      - id: betterleaks # full history, run by CI
+        alias: betterleaks-history
+        entry: betterleaks git --redact
+        stages: [manual]
+```
+
+`no-commit-to-branch` is skipped, because it only makes sense before a commit.
+
 ## Pull request template
 
 Copy `.github/pull_request_template.md` to the same path in a repository. GitHub does not share it from here on its own.
