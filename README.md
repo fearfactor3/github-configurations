@@ -68,7 +68,7 @@ jobs:
 
 ## Pre-commit
 
-Runs the hooks in `.pre-commit-config.yaml` on all files, then scans the full history for secrets. Add this to a repository as `.github/workflows/lint.yml`:
+Runs the hooks in `.pre-commit-config.yaml` on the files that a pull request or squash merge changes, then scans the full history for secrets. Add this to a repository as `.github/workflows/lint.yml`:
 
 ```yaml
 name: Lint

@@ -38,8 +38,9 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ inputs.go-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Run the hooks
-        run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
+      # HEAD^1 is the target branch in a pull request, and the commit before a squash merge on main
+      - name: Run the hooks on the changed files
+        run: uvx pre-commit@4.7.0 run --from-ref HEAD^1 --to-ref HEAD --show-diff-on-failure
         env:
           SKIP: no-commit-to-branch # checked locally, before each commit
 
