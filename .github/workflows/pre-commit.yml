@@ -1,0 +1,48 @@
+name: "[reusable] Pre-commit"
+
+# Called by other repositories. See the README for how.
+on:
+  workflow_call:
+    inputs:
+      go-version:
+        description: Go version, such as 1.26, for repositories with Go hooks. Empty skips the Go setup.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    name: Pre-commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # betterleaks scans the full history
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: inputs.go-version != ''
+        with:
+          go-version: ${{ inputs.go-version }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # not every caller has a uv.lock, and only pre-commit is installed
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ inputs.go-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run the hooks
+        run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
+        env:
+          SKIP: no-commit-to-branch # checked locally, before each commit
+
+      - name: Scan the full history for secrets
+        if: always()
+        run: uvx pre-commit@4.7.0 run betterleaks-history --hook-stage manual --all-files
