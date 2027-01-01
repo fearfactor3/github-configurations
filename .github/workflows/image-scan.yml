@@ -1,0 +1,48 @@
+name: "[reusable] Image scan"
+
+# Called by other repositories. See the README for how.
+on:
+  workflow_call:
+    inputs:
+      manifest:
+        description: Kubernetes file whose images to scan, such as base/deployment.yaml
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Trivy
+        run: |
+          file="trivy_${VERSION}_Linux-64bit.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/${file}"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C /usr/local/bin trivy
+        env:
+          # Change both together. The hash is in trivy_<version>_checksums.txt of the release.
+          VERSION: "0.77.0"
+          SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
+      # Fails only when a newer version fixes the vulnerability
+      - name: Scan the images
+        run: |
+          images=$(yq -N '.. | select(tag == "!!map" and has("image")) | .image' "$MANIFEST" | sort -u)
+          [ -n "$images" ] || { echo "::error::No images in $MANIFEST"; exit 1; }
+          failed=0
+          while read -r image; do
+            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image" || failed=1
+          done <<< "$images"
+          exit "$failed"
+        env:
+          MANIFEST: ${{ inputs.manifest }}

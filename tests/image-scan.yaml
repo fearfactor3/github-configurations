@@ -1,0 +1,10 @@
+---
+# Scanned by checks.yml, to test the shared image scan
+apiVersion: v1
+kind: Pod
+metadata:
+  name: image-scan
+spec:
+  containers:
+    - name: static
+      image: gcr.io/distroless/static:nonroot
