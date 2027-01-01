@@ -189,6 +189,7 @@ On top of Renovate's recommended settings, the shared ones:
 - Update hooks that are pinned to a commit with a `# frozen: <version>` comment.
 - Update a download and its SHA-256 hash together. Put `# renovate: release=<owner>/<repo>` on the line above `VERSION`, and `SHA256` on the line below. `VERSION` must be the exact name of the release, such as `v1.2.3`.
 - Wait until a release is 3 days old, except for security fixes, and merge nothing automatically.
+- Open pull requests even when the Renovate app is set to silent mode, where it only scans. Other repositories stay silent.
 
 Security fixes for Python and Go packages work without any setup. For GitHub Actions, also turn on Dependabot alerts in the settings of the repository. Renovate does not know which hooks, container images or downloads have security fixes, so those wait for the monthly update.
 
