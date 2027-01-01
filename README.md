@@ -88,27 +88,59 @@ jobs:
     uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@<commit> # main, <date>
 ```
 
-If the repository has Go hooks, such as `golangci-lint-full`, add this below `uses`:
+If the repository uses the `go` hook, add this below `uses`:
 
 ```yaml
     with:
       go-version: "1.26"
 ```
 
-The secret scan needs these hooks in `.pre-commit-config.yaml`, and fails without them:
-
-```yaml
-  - repo: https://github.com/betterleaks/betterleaks
-    rev: v2.0.3
-    hooks:
-      - id: betterleaks # staged changes, on every commit
-      - id: betterleaks # full history, run by CI
-        alias: betterleaks-history
-        entry: betterleaks git --redact
-        stages: [manual]
-```
+The workflow needs the `betterleaks-history` hook from [Standard linting](#standard-linting), and fails without it.
 
 `no-commit-to-branch` is skipped, because it only makes sense before a commit.
+
+## Standard linting
+
+The checks that every repository shares. `.pre-commit-config.yaml` lists them, and `.github/linters` holds their rules:
+
+| Check | Covers |
+| --- | --- |
+| pre-commit-hooks | File syntax, whitespace, large files, private keys, branch names |
+| yamllint | YAML style |
+| markdownlint | Markdown style, with lines of up to 500 characters |
+| actionlint, zizmor | Errors and security problems in workflows |
+| betterleaks | Secrets, in staged changes and in the full history |
+| conventional-pre-commit | Commit messages |
+
+To use them, start the `.pre-commit-config.yaml` of a repository with this, and add only the hooks that are specific to that repository:
+
+```yaml
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/fearfactor3/github-configurations
+    rev: <commit>  # main, <date>
+    hooks:
+      - id: standard
+      - id: commit-message
+      - id: betterleaks-history
+```
+
+Add the hooks for the languages and tools that the repository uses, below `standard`:
+
+| Hook | Runs | Needs |
+| --- | --- | --- |
+| `go` | golangci-lint, on what changed since `main` | Go, and `go-version` in the [pre-commit workflow](#pre-commit) |
+| `docker` | hadolint | Docker |
+| `python` | ruff check and ruff format | |
+| `kustomize` | `kustomize build` on every folder in `overlays/` | kustomize |
+
+Do not copy the rule files. The hooks use the ones in this repository. Settings that depend on the code, such as the ruff rules in `pyproject.toml`, stay in each repository.
+
+- To require scopes in commit messages, leave out `commit-message` and add `conventional-pre-commit` with its own `args`.
+- To skip one check for one commit, use its own ID, such as `SKIP=yamllint git commit`.
+- To run everything on all files, use `pre-commit run --all-files`.
+
+The hooks need pre-commit 4.4 or later on the `PATH`.
 
 ## Pull request template
 

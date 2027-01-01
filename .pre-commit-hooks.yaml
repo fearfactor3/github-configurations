@@ -1,0 +1,68 @@
+---
+- id: standard
+  name: standard checks
+  description: Runs the hooks in the .pre-commit-config.yaml of this repository.
+  entry: hooks/run.sh files standard
+  language: unsupported_script
+  stages: [pre-commit]
+  always_run: true
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: commit-message
+  name: commit message
+  description: Checks that the commit message follows Conventional Commits.
+  entry: hooks/run.sh message
+  language: unsupported_script
+  stages: [commit-msg]
+  minimum_pre_commit_version: 4.4.0
+
+- id: betterleaks-history
+  name: secrets in the full history
+  description: Scans every commit for secrets. The shared pre-commit workflow runs it.
+  entry: hooks/run.sh history
+  language: unsupported_script
+  stages: [manual]
+  pass_filenames: false
+  always_run: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: go
+  name: Go checks
+  description: Optional. Runs the hooks in hooks/go.yaml.
+  entry: hooks/run.sh files go
+  language: unsupported_script
+  stages: [pre-commit]
+  types: [go]
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: docker
+  name: Dockerfile checks
+  description: Optional. Runs the hooks in hooks/docker.yaml.
+  entry: hooks/run.sh files docker
+  language: unsupported_script
+  stages: [pre-commit]
+  types: [dockerfile]
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: python
+  name: Python checks
+  description: Optional. Runs the hooks in hooks/python.yaml.
+  entry: hooks/run.sh files python
+  language: unsupported_script
+  stages: [pre-commit]
+  types_or: [python, pyi, jupyter, markdown]
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: kustomize
+  name: kustomize checks
+  description: Optional. Runs the hooks in hooks/kustomize.yaml.
+  entry: hooks/run.sh files kustomize
+  language: unsupported_script
+  stages: [pre-commit]
+  types: [yaml]
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
