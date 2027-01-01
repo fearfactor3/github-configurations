@@ -4,6 +4,7 @@
   "extends": [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
+    ":semanticCommits",
     ":semanticCommitTypeAll(chore)",
     ":semanticCommitScope(deps)"
   ],
