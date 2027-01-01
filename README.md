@@ -95,6 +95,8 @@ If the repository uses the `go` hook, add this below `uses`:
       go-version: "1.26"
 ```
 
+Use the same commit here and for the hooks in `.pre-commit-config.yaml`. The workflow installs the tools of the `go` and `python` hooks before it saves its cache, and older hooks would check every file at that point instead.
+
 The workflow needs the `betterleaks-history` hook from [Standard linting](#standard-linting), and fails without it.
 
 `no-commit-to-branch` is skipped, because it only makes sense before a commit.
