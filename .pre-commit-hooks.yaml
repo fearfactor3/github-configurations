@@ -1,0 +1,28 @@
+---
+- id: standard
+  name: standard checks
+  description: Runs the hooks in the .pre-commit-config.yaml of this repository.
+  entry: hooks/standard.sh files
+  language: unsupported_script
+  stages: [pre-commit]
+  always_run: true
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: commit-message
+  name: commit message
+  description: Checks that the commit message follows Conventional Commits.
+  entry: hooks/standard.sh message
+  language: unsupported_script
+  stages: [commit-msg]
+  minimum_pre_commit_version: 4.4.0
+
+- id: betterleaks-history
+  name: secrets in the full history
+  description: Scans every commit for secrets. The shared pre-commit workflow runs it.
+  entry: hooks/standard.sh history
+  language: unsupported_script
+  stages: [manual]
+  pass_filenames: false
+  always_run: true
+  minimum_pre_commit_version: 4.4.0

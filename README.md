@@ -95,35 +95,43 @@ If the repository has Go hooks, such as `golangci-lint-full`, add this below `us
       go-version: "1.26"
 ```
 
-The secret scan needs these hooks in `.pre-commit-config.yaml`, and fails without them:
-
-```yaml
-  - repo: https://github.com/betterleaks/betterleaks
-    rev: v2.0.3
-    hooks:
-      - id: betterleaks # staged changes, on every commit
-      - id: betterleaks # full history, run by CI
-        alias: betterleaks-history
-        entry: betterleaks git --redact
-        stages: [manual]
-```
+The workflow needs the `betterleaks-history` hook from [Standard linting](#standard-linting), and fails without it.
 
 `no-commit-to-branch` is skipped, because it only makes sense before a commit.
 
-## Markdown lint
+## Standard linting
 
-Copy `.github/linters/.markdownlint.json` to the same path in a repository, and add this hook to `.pre-commit-config.yaml`. The pre-commit workflow above then runs it on the Markdown files that changed:
+The checks that every repository shares. `.pre-commit-config.yaml` lists them, and `.github/linters` holds their rules:
+
+| Check | Covers |
+| --- | --- |
+| pre-commit-hooks | File syntax, whitespace, large files, private keys, branch names |
+| yamllint | YAML style |
+| markdownlint | Markdown style, with lines of up to 500 characters |
+| actionlint, zizmor | Errors and security problems in workflows |
+| betterleaks | Secrets, in staged changes and in the full history |
+| conventional-pre-commit | Commit messages |
+
+To use them, start the `.pre-commit-config.yaml` of a repository with this, and add only the hooks that are specific to that repository:
 
 ```yaml
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.25.0
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/fearfactor3/github-configurations
+    rev: <commit>  # main, <date>
     hooks:
-      - id: markdownlint-cli2
-        args: [--config, .github/linters/.markdownlint.json]
-        exclude: ^\.github/pull_request_template\.md$ # has no title on purpose
+      - id: standard
+      - id: commit-message
+      - id: betterleaks-history
 ```
 
-The rules allow lines of up to 500 characters and do not check table alignment.
+Do not copy the rule files. The hooks use the ones in this repository.
+
+- To require scopes in commit messages, leave out `commit-message` and add `conventional-pre-commit` with its own `args`.
+- To skip one check for one commit, use its own ID, such as `SKIP=yamllint git commit`.
+- To run everything on all files, use `pre-commit run --all-files`.
+
+The hooks need pre-commit 4.4 or later on the `PATH`.
 
 ## Pull request template
 
