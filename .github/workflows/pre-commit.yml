@@ -34,9 +34,23 @@ jobs:
           enable-cache: false # not every caller has a uv.lock, and only pre-commit is installed
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ inputs.go-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      # These hooks install their tools only when a matching file changes, and a saved cache never
+      # changes. Without this step, a cache saved by a run that skipped them stays incomplete.
+      - name: Install the tools of the opt-in hooks
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          for hook in go python; do
+            if grep -qE "^ *- id: $hook( |$)" .pre-commit-config.yaml; then
+              uvx pre-commit@4.7.0 run "$hook" --all-files --verbose
+            fi
+          done
+        env:
+          SHARED_HOOKS_INSTALL_ONLY: "1"
 
       # HEAD^1 is the target branch in a pull request, and the commit before a squash merge on main
       - name: Run the hooks on the changed files

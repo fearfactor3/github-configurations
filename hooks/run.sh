@@ -21,6 +21,11 @@ config="$root/.absolute.$list.yaml"
 sed -e "s|\.github/linters/|$root/.github/linters/|" -e "s|SHARED_ROOT|$root|" "$source" > "$config.$$"
 mv "$config.$$" "$config"
 
+# The shared workflow fills its cache this way, without checking any files
+if [ "${SHARED_HOOKS_INSTALL_ONLY:-}" = 1 ]; then
+  exec pre-commit install-hooks --config "$config"
+fi
+
 case $mode in
   files) pre-commit run --config "$config" --show-diff-on-failure --files "$@" ;;
   message) pre-commit run --config "$config" --hook-stage commit-msg --commit-msg-filename "$1" ;;
