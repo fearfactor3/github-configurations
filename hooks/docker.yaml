@@ -1,0 +1,8 @@
+---
+repos:
+  - repo: https://github.com/hadolint/hadolint
+    rev: 9d75f797d356d495aa12dc0d4d0afc03f418d57b  # frozen: v2.20.0
+    hooks:
+      - id: hadolint-docker
+        # The hook uses the latest image unless the version is set here
+        entry: ghcr.io/hadolint/hadolint:v2.20.0 hadolint

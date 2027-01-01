@@ -1,0 +1,10 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: kustomize-build
+        name: kustomize build
+        language: unsupported
+        entry: SHARED_ROOT/hooks/kustomize.sh
+        pass_filenames: false
+        types: [yaml]

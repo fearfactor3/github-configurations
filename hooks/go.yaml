@@ -1,0 +1,8 @@
+---
+repos:
+  - repo: https://github.com/golangci/golangci-lint
+    rev: a3b23ba662bd3fb0fab51979674cfde8b4f6b57d  # frozen: v2.16.0
+    hooks:
+      - id: golangci-lint-full
+        # Reports only what changed since main. The plain golangci-lint hook finds nothing in CI.
+        entry: golangci-lint run --new-from-merge-base origin/main --fix

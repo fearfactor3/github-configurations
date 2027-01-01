@@ -88,7 +88,7 @@ jobs:
     uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@<commit> # main, <date>
 ```
 
-If the repository has Go hooks, such as `golangci-lint-full`, add this below `uses`:
+If the repository uses the `go` hook, add this below `uses`:
 
 ```yaml
     with:
@@ -125,7 +125,16 @@ repos:
       - id: betterleaks-history
 ```
 
-Do not copy the rule files. The hooks use the ones in this repository.
+Add the hooks for the languages and tools that the repository uses, below `standard`:
+
+| Hook | Runs | Needs |
+| --- | --- | --- |
+| `go` | golangci-lint, on what changed since `main` | Go, and `go-version` in the [pre-commit workflow](#pre-commit) |
+| `docker` | hadolint | Docker |
+| `python` | ruff check and ruff format | |
+| `kustomize` | `kustomize build` on every folder in `overlays/` | kustomize |
+
+Do not copy the rule files. The hooks use the ones in this repository. Settings that depend on the code, such as the ruff rules in `pyproject.toml`, stay in each repository.
 
 - To require scopes in commit messages, leave out `commit-message` and add `conventional-pre-commit` with its own `args`.
 - To skip one check for one commit, use its own ID, such as `SKIP=yamllint git commit`.
