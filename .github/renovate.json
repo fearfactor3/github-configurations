@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>fearfactor3/github-configurations//.github/renovate-shared"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "pre-commit in the workflows",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.yml$/"
+      ],
+      "matchStrings": [
+        "uvx pre-commit@(?<currentValue>[\\d.]+)"
+      ],
+      "depNameTemplate": "pre-commit",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "The hadolint image, next to the version of its hook",
+      "managerFilePatterns": [
+        "/^hooks/docker\\.yaml$/"
+      ],
+      "matchStrings": [
+        "ghcr\\.io/hadolint/hadolint:(?<currentValue>v[\\d.]+)"
+      ],
+      "depNameTemplate": "hadolint/hadolint",
+      "datasourceTemplate": "github-tags"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The hook and its image move together",
+      "matchPackageNames": [
+        "hadolint/hadolint"
+      ],
+      "groupName": "hadolint"
+    }
+  ]
+}
