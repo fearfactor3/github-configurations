@@ -1,0 +1,65 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate settings that all repositories share. See the README for how to use them.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)",
+    ":semanticCommitScope(deps)"
+  ],
+  "labels": ["dependencies"],
+  "schedule": ["* * 1 * *"],
+  "prHourlyLimit": 0,
+  "osvVulnerabilityAlerts": true,
+  "commitMessageTopic": "{{depName}}",
+  "ignorePaths": ["**/node_modules/**"],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Commits of github-configurations in workflows and .pre-commit-config.yaml",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/^\\.pre-commit-config\\.yaml$/"],
+      "matchStrings": [
+        "uses: fearfactor3/github-configurations/[^@\\s]+@(?<currentDigest>[a-f0-9]{40}) # (?<currentValue>main)\\s",
+        "repo: https://github\\.com/fearfactor3/github-configurations\\n\\s+rev: (?<currentDigest>[a-f0-9]{40})  # (?<currentValue>main)\\s"
+      ],
+      "depNameTemplate": "github-configurations",
+      "packageNameTemplate": "https://github.com/fearfactor3/github-configurations",
+      "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "Hooks pinned to a commit with a '# frozen: <version>' comment, which the pre-commit manager ignores",
+      "managerFilePatterns": ["/^\\.pre-commit-config\\.yaml$/", "/^hooks/[^/]+\\.yaml$/"],
+      "matchStrings": [
+        "repo: https://github\\.com/(?<packageName>\\S+)\\n\\s+rev: (?<currentDigest>[a-f0-9]{40})  # frozen: (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "{{{packageName}}}",
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "description": "Versions with the hash of the download on the next line, after a renovate comment",
+      "managerFilePatterns": ["/^\\.github/(workflows|actions)/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: release=(?<packageName>\\S+)\\n\\s*VERSION: \"?(?<currentValue>[^\\s\"]+)\"?\\n\\s*SHA256: (?<currentDigest>[a-f0-9]{64})"
+      ],
+      "depNameTemplate": "{{{packageName}}}",
+      "datasourceTemplate": "github-release-attachments"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The custom manager above updates these, all in one pull request",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["fearfactor3/github-configurations"],
+      "enabled": false
+    },
+    {
+      "description": "One pull request for all actions",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

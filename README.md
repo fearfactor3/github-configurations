@@ -19,7 +19,7 @@ jobs:
   title:
     permissions:
       pull-requests: read
-    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@<commit> # main, <date>
+    uses: fearfactor3/github-configurations/.github/workflows/pr-title.yml@<commit> # main
 ```
 
 To limit the scopes, add this below `uses`:
@@ -42,7 +42,7 @@ Adds a label with the type in the title, such as `feat`, `ci` or `docs`, and swa
   label:
     permissions:
       pull-requests: write
-    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@<commit> # main, <date>
+    uses: fearfactor3/github-configurations/.github/workflows/pr-label.yml@<commit> # main
 ```
 
 ## Node.js tests
@@ -61,7 +61,7 @@ jobs:
   test:
     permissions:
       contents: read
-    uses: fearfactor3/github-configurations/.github/workflows/node-test.yml@<commit> # main, <date>
+    uses: fearfactor3/github-configurations/.github/workflows/node-test.yml@<commit> # main
     with:
       node-version: "24"
 ```
@@ -85,7 +85,7 @@ jobs:
   pre-commit:
     permissions:
       contents: read
-    uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@<commit> # main, <date>
+    uses: fearfactor3/github-configurations/.github/workflows/pre-commit.yml@<commit> # main
 ```
 
 If the repository uses the `go` hook, add this below `uses`:
@@ -122,7 +122,7 @@ jobs:
   scan:
     permissions:
       contents: read
-    uses: fearfactor3/github-configurations/.github/workflows/image-scan.yml@<commit> # main, <date>
+    uses: fearfactor3/github-configurations/.github/workflows/image-scan.yml@<commit> # main
     with:
       manifest: base/deployment.yaml
 ```
@@ -148,7 +148,7 @@ To use them, start the `.pre-commit-config.yaml` of a repository with this, and 
 default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: https://github.com/fearfactor3/github-configurations
-    rev: <commit>  # main, <date>
+    rev: <commit>  # main
     hooks:
       - id: standard
       - id: commit-message
@@ -172,18 +172,42 @@ Do not copy the rule files. The hooks use the ones in this repository. Settings 
 
 The hooks need pre-commit 4.4 or later on the `PATH`.
 
+## Renovate
+
+[Renovate](https://docs.renovatebot.com/) opens pull requests that update dependencies, on the first day of each month. Security fixes do not wait for that day. Its [GitHub app](https://github.com/apps/renovate) must have access to the repository. Add this to the repository as `.github/renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>fearfactor3/github-configurations//.github/renovate-shared"]
+}
+```
+
+On top of Renovate's recommended settings, the shared ones:
+
+- Update every commit of this repository in one pull request, so that the hooks and the workflows stay on the same one.
+- Update hooks that are pinned to a commit with a `# frozen: <version>` comment.
+- Update a download and its SHA-256 hash together. Put `# renovate: release=<owner>/<repo>` on the line above `VERSION`, and `SHA256` on the line below. `VERSION` must be the exact name of the release, such as `v1.2.3`.
+- Wait until a release is 3 days old, except for security fixes, and merge nothing automatically.
+
+Security fixes for Python and Go packages work without any setup. For GitHub Actions, also turn on Dependabot alerts in the settings of the repository. Renovate does not know which hooks, container images or downloads have security fixes, so those wait for the monthly update.
+
+To get an update sooner, tick its box in the "Dependency Dashboard" issue that Renovate keeps in the repository.
+
+A change to these settings applies to every repository at once, because they are not pinned to a commit.
+
 ## Pull request template
 
 Copy `.github/pull_request_template.md` to the same path in a repository. GitHub does not share it from here on its own.
 
 ## Versions
 
-Replace `<commit>` with the full ID of the commit to use, and `<date>` with its date. To get the latest:
+Replace `<commit>` with the full ID of the commit to use. To get the latest:
 
 ```sh
-gh api repos/fearfactor3/github-configurations/commits/main --jq '.sha + " " + .commit.committer.date'
+gh api repos/fearfactor3/github-configurations/commits/main --jq .sha
 ```
 
-A change here reaches a repository only when that repository updates the commit in its own file.
+Keep the comment `# main` after it, because [Renovate](#renovate) looks for it. A change here reaches a repository only when that repository updates the commit in its own files.
 
 This repository is public, so keep secrets and internal names out of it.

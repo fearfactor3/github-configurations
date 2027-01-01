@@ -25,13 +25,14 @@ jobs:
 
       - name: Install Trivy
         run: |
-          file="trivy_${VERSION}_Linux-64bit.tar.gz"
-          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/aquasecurity/trivy/releases/download/v${VERSION}/${file}"
+          file="trivy_${VERSION#v}_Linux-64bit.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/aquasecurity/trivy/releases/download/${VERSION}/${file}"
           echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/$file" -C /usr/local/bin trivy
         env:
           # Change both together. The hash is in trivy_<version>_checksums.txt of the release.
-          VERSION: "0.77.0"
+          # renovate: release=aquasecurity/trivy
+          VERSION: v0.77.0
           SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
 
       # Fails only when a newer version fixes the vulnerability
