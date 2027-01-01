@@ -101,6 +101,34 @@ The workflow needs the `betterleaks-history` hook from [Standard linting](#stand
 
 `no-commit-to-branch` is skipped, because it only makes sense before a commit.
 
+## Image scan
+
+Scans every image that a Kubernetes file names with Trivy. It fails on high or critical vulnerabilities that have a fix, so a failure means that there is a newer version to move to. Add this to a repository as `.github/workflows/image-scan.yml`:
+
+```yaml
+name: Image scan
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays
+  pull_request:
+    paths:
+      - base/deployment.yaml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+    uses: fearfactor3/github-configurations/.github/workflows/image-scan.yml@<commit> # main, <date>
+    with:
+      manifest: base/deployment.yaml
+```
+
+It can scan public images only. In a public repository, GitHub turns off the schedule after 60 days without activity.
+
 ## Standard linting
 
 The checks that every repository shares. `.pre-commit-config.yaml` lists them, and `.github/linters` holds their rules:

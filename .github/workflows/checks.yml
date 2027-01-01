@@ -22,6 +22,13 @@ jobs:
       contents: read
     uses: $/.github/workflows/pre-commit.yml
 
+  image-scan:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/image-scan.yml
+    with:
+      manifest: tests/image-scan.yaml
+
   # Other repositories run the hooks through .pre-commit-hooks.yaml
   shared-hooks:
     runs-on: ubuntu-latest
