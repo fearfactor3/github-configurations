@@ -110,6 +110,21 @@ The secret scan needs these hooks in `.pre-commit-config.yaml`, and fails withou
 
 `no-commit-to-branch` is skipped, because it only makes sense before a commit.
 
+## Markdown lint
+
+Copy `.github/linters/.markdownlint.json` to the same path in a repository, and add this hook to `.pre-commit-config.yaml`. The pre-commit workflow above then runs it on the Markdown files that changed:
+
+```yaml
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+        args: [--config, .github/linters/.markdownlint.json]
+        exclude: ^\.github/pull_request_template\.md$ # has no title on purpose
+```
+
+The rules allow lines of up to 500 characters and do not check table alignment.
+
 ## Pull request template
 
 Copy `.github/pull_request_template.md` to the same path in a repository. GitHub does not share it from here on its own.
