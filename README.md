@@ -168,6 +168,7 @@ Do not copy the rule files. The hooks use the ones in this repository. Settings 
 
 - To require scopes in commit messages, leave out `commit-message` and add `conventional-pre-commit` with its own `args`.
 - To skip one check for one commit, use its own ID, such as `SKIP=yamllint git commit`.
+- To allow a value that is not a secret, such as a password in an example, add its fingerprint to `.betterleaksignore`: `printf '%s' '<value>' | shasum -a 256 | cut -d ' ' -f 1`. Never do this for a real secret. Anyone who can read the file could guess a short one.
 - To run everything on all files, use `pre-commit run --all-files`.
 
 The hooks need pre-commit 4.4 or later on the `PATH`.
