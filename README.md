@@ -95,7 +95,7 @@ If the repository uses the `go` hook, add this below `uses`:
       go-version: "1.26"
 ```
 
-Use the same commit here and for the hooks in `.pre-commit-config.yaml`. The workflow installs the tools of the `go` and `python` hooks before it saves its cache, and older hooks would check every file at that point instead.
+Use the same commit here and for the hooks in `.pre-commit-config.yaml`. The workflow installs the tools of the `go`, `python` and `rego` hooks before it saves its cache, and older hooks would check every file at that point instead.
 
 The workflow needs the `betterleaks-history` hook from [Standard linting](#standard-linting), and fails without it.
 
@@ -163,8 +163,13 @@ Add the hooks for the languages and tools that the repository uses, below `stand
 | `docker` | hadolint | Docker |
 | `python` | ruff check and ruff format | |
 | `kustomize` | `kustomize build` on every folder in `overlays/` | kustomize |
+| `tofu` | tofu fmt, and tflint with the AWS rules | OpenTofu and tflint |
+| `rego` | regal, which also checks the formatting | |
+| `trivy` | Trivy misconfiguration scan of the whole repository | Trivy |
 
-Do not copy the rule files. The hooks use the ones in this repository. Settings that depend on the code, such as the ruff rules in `pyproject.toml`, stay in each repository.
+The pre-commit workflow installs OpenTofu, tflint and Trivy when the config lists their hooks.
+
+Do not copy the rule files. The hooks use the ones in this repository. Settings that depend on the code, such as the ruff rules in `pyproject.toml`, `.regal/config.yaml` and `.trivyignore`, stay in each repository.
 
 - To require scopes in commit messages, leave out `commit-message` and add `conventional-pre-commit` with its own `args`.
 - To skip one check for one commit, use its own ID, such as `SKIP=yamllint git commit`.

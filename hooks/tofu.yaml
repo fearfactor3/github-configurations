@@ -1,0 +1,15 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: tofu-fmt
+        name: tofu fmt
+        language: unsupported
+        entry: tofu fmt
+        files: \.(tf|tfvars|tftest\.hcl)$
+      - id: tflint
+        name: tflint
+        language: unsupported
+        entry: SHARED_ROOT/hooks/tflint.sh .github/linters/.tflint.hcl
+        pass_filenames: false
+        files: \.(tf|tfvars)$

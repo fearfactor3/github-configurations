@@ -66,3 +66,33 @@
   types: [yaml]
   require_serial: true
   minimum_pre_commit_version: 4.4.0
+
+- id: tofu
+  name: OpenTofu checks
+  description: Optional. Runs the hooks in hooks/tofu.yaml.
+  entry: hooks/run.sh files tofu
+  language: unsupported_script
+  stages: [pre-commit]
+  files: \.(tf|tfvars|tftest\.hcl)$
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: rego
+  name: Rego checks
+  description: Optional. Runs the hooks in hooks/rego.yaml.
+  entry: hooks/run.sh files rego
+  language: unsupported_script
+  stages: [pre-commit]
+  files: \.rego$
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0
+
+- id: trivy
+  name: Trivy checks
+  description: Optional. Runs the hooks in hooks/trivy.yaml.
+  entry: hooks/run.sh files trivy
+  language: unsupported_script
+  stages: [pre-commit]
+  files: (\.(tf|tfvars|ya?ml)|Dockerfile[^/]*|\.trivyignore)$
+  require_serial: true
+  minimum_pre_commit_version: 4.4.0

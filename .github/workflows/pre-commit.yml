@@ -39,12 +39,58 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ inputs.go-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
+      # pre-commit cannot install these tools itself
+      - name: Find the hooks that need a tool
+        id: needs
+        run: |
+          for hook in tofu trivy; do
+            if grep -qE "^ *- id: $hook( |$)" .pre-commit-config.yaml; then
+              echo "$hook=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+      - name: Install OpenTofu
+        if: steps.needs.outputs.tofu
+        run: |
+          file="tofu_${VERSION#v}_linux_amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/opentofu/opentofu/releases/download/${VERSION}/${file}"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C /usr/local/bin tofu
+        env:
+          # renovate: release=opentofu/opentofu
+          VERSION: v1.13.14
+          SHA256: 6edc1135bf241ebed97821e0e818fdc0ce4e374e1650af6591002811b3a8b09c
+
+      - name: Install tflint
+        if: steps.needs.outputs.tofu
+        run: |
+          file=tflint_linux_amd64.zip
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/terraform-linters/tflint/releases/download/${VERSION}/${file}"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/$file" tflint -d /usr/local/bin
+        env:
+          # renovate: release=terraform-linters/tflint
+          VERSION: v0.66.0
+          SHA256: 22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e
+
+      - name: Install Trivy
+        if: steps.needs.outputs.trivy
+        run: |
+          file="trivy_${VERSION#v}_Linux-64bit.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/aquasecurity/trivy/releases/download/${VERSION}/${file}"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C /usr/local/bin trivy
+        env:
+          # renovate: release=aquasecurity/trivy
+          VERSION: v0.77.0
+          SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
       # These hooks install their tools only when a matching file changes, and a saved cache never
       # changes. Without this step, a cache saved by a run that skipped them stays incomplete.
       - name: Install the tools of the opt-in hooks
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          for hook in go python; do
+          for hook in go python rego; do
             if grep -qE "^ *- id: $hook( |$)" .pre-commit-config.yaml; then
               uvx pre-commit@4.7.0 run "$hook" --all-files --verbose
             fi
