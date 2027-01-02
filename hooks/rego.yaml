@@ -1,0 +1,9 @@
+---
+repos:
+  - repo: https://github.com/open-policy-agent/regal
+    rev: f38f7153bac36a1b761abaa97eb1772fbb8af274  # frozen: v0.45.0
+    hooks:
+      - id: regal-lint # includes a check for opa fmt
+        # All files at once, because a policy and its tests refer to each other
+        args: [.]
+        pass_filenames: false

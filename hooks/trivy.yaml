@@ -1,0 +1,9 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: trivy-config
+        name: trivy config
+        language: unsupported
+        entry: trivy config --quiet --exit-code 1 .
+        pass_filenames: false
