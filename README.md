@@ -193,7 +193,7 @@ On top of Renovate's recommended settings, the shared ones:
 
 Security fixes for Python and Go packages work without any setup. For GitHub Actions, also turn on Dependabot alerts in the settings of the repository. Renovate does not know which hooks, container images or downloads have security fixes, so those wait for the monthly update.
 
-To get an update sooner, tick its box in the "Dependency Dashboard" issue that Renovate keeps in the repository.
+To get an update sooner, tick its box in the "Dependency Dashboard" issue that Renovate keeps in the repository. Renovate closes the issue when it has no updates to list, and reopens it when it does. If you close it while updates are listed, the next run reopens it. Warnings alone do not keep it open.
 
 A change to these settings applies to every repository at once, because they are not pinned to a commit.
 
