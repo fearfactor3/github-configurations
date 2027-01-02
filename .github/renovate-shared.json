@@ -50,6 +50,15 @@
       ],
       "depNameTemplate": "{{{packageName}}}",
       "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "customType": "regex",
+      "description": "Helm chart versions in Terraform variables, after a renovate comment",
+      "managerFilePatterns": ["/\\.tf$/"],
+      "matchStrings": [
+        "# renovate: chart=(?<depName>\\S+) repository=(?<registryUrl>\\S+)\\n\\s*default\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "helm"
     }
   ],
   "packageRules": [

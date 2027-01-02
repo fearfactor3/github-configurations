@@ -188,6 +188,7 @@ On top of Renovate's recommended settings, the shared ones:
 - Update every commit of this repository in one pull request, so that the hooks and the workflows stay on the same one.
 - Update hooks that are pinned to a commit with a `# frozen: <version>` comment.
 - Update a download and its SHA-256 hash together. Put `# renovate: release=<owner>/<repo>` on the line above `VERSION`, and `SHA256` on the line below. `VERSION` must be the exact name of the release, such as `v1.2.3`.
+- Update Helm chart versions in Terraform variables. Put `# renovate: chart=<name> repository=<url>` on the line above `default`.
 - Wait until a release is 3 days old, except for security fixes, and merge nothing automatically.
 - Open pull requests even when the Renovate app is set to silent mode, where it only scans. Other repositories stay silent.
 
